@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>এআই চ্যাটবট উইথ কার্টুন</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fce4ec; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; width: 90%; max-width: 500px; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 2px solid #f06292; }
+        
+        .setup-box { background: #fff1f5; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px dashed #f06292; }
+        input[type="text"], input[type="password"] { width: calc(100% - 22px); padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+        
+        button { background: #f06292; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; }
+        button:hover { background: #e91e63; }
+
+        .chat-area { display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
+        .character-img { width: 120px; height: 120px; border-radius: 50%; border: 4px solid #f06292; margin-bottom: 10px; object-fit: cover; }
+        
+        #responseArea { background: #fff; padding: 15px; border-radius: 15px; border: 1px solid #f8bbd0; width: 100%; min-height: 80px; margin-top: 10px; color: #444; position: relative; }
+        #responseArea::before { content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-width: 0 10px 10px 10px; border-style: solid; border-color: transparent transparent #f8bbd0 transparent; }
+
+        .loading { font-style: italic; color: #f06292; }
+    </style>
+
+    <script type="importmap">
+      { "imports": { "@google/generative-ai": "https://esm.run/@google/generative-ai" } }
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <h3 style="text-align: center; color: #ad1457;">🌸 আমার এআই বন্ধু 🌸</h3>
+
+    <div class="setup-box" id="setupBox">
+        <label>আপনার API Key দিন:</label>
+        <input type="password" id="apiKeyInput" placeholder="এখানে Key পেস্ট করুন...">
+        <button onclick="saveKey()">Key সেভ করুন</button>
+        <p id="status" style="font-size: 12px; color: green; display: none;">Key সেভ হয়েছে!</p>
+    </div>
+
+    <div class="chat-area">
+        <img src="https://img.freepik.com/free-vector/cute-girl-smiling-cartoon-style_1308-174719.jpg" alt="Cartoon Girl" class="character-img">
+        
+        <input type="text" id="userInput" placeholder="কিছু একটা জিজ্ঞেস করো...">
+        <button onclick="askGemini()">কথা বলো</button>
+        
+        <div id="responseArea">আমি তোমার জন্য অপেক্ষা করছি... কিছু বলো!</div>
+    </div>
+</div>
+
+<script type="module">
+    import { GoogleGenerativeAI } from "@google/generative-ai";
+
+    // ব্রাউজারে আগে থেকেই Key সেভ করা থাকলে তা লোড করবে
+    window.onload = () => {
+        const savedKey = localStorage.getItem("gemini_key");
+        if (savedKey) {
+            document.getElementById("apiKeyInput").value = savedKey;
+            document.getElementById("status").style.display = "block";
+        }
+    };
+
+    // Key সেভ করার ফাংশন
+    window.saveKey = () => {
+        const key = document.getElementById("apiKeyInput").value;
+        if (key) {
+            localStorage.setItem("gemini_key", key);
+            document.getElementById("status").style.display = "block";
+            alert("Key সেভ হয়েছে! এখন চ্যাট করতে পারবেন।");
+        }
+    };
+
+    window.askGemini = async () => {
+        const key = localStorage.getItem("gemini_key");
+        const prompt = document.getElementById("userInput").value;
+        const responseArea = document.getElementById("responseArea");
+
+        if (!key) {
+            alert("আগে API Key সেভ করে নিন!");
+            return;
+        }
+        if (!prompt) {
+            alert("কিছু তো লেখো!");
+            return;
+        }
+
+        responseArea.innerHTML = '<span class="loading">ভাবছি... একটু দাঁড়াও... ❤️</span>';
+
+        try {
+            const genAI = new GoogleGenerativeAI(key);
+            const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            responseArea.innerText = response.text();
+        } catch (error) {
+            responseArea.innerText = "ওহ না! একটা সমস্যা হয়েছে। কি ঠিক আছে তো? এরর: " + error.message;
+        }
+    };
+</script>
+
+</body>
+</html>
